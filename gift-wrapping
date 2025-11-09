@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gift Registration</title>
+<style>
+  body { font-family: Arial, sans-serif; max-width: 800px; margin: auto; padding: 20px; }
+  .gift { border: 1px solid #ccc; padding: 10px; margin: 10px 0; }
+  .gift h3 { margin: 0 0 10px 0; }
+  .hidden { display: none; }
+  button { margin-top: 10px; }
+</style>
+</head>
+<body>
+<h1>Gift Registration Form</h1>
+
+<form id="giftForm">
+  <h2>Contact Info</h2>
+  <label>Name: <input type="text" name="name" required></label><br><br>
+  <label>Email: <input type="email" name="email" required></label><br><br>
+  <label>Phone: <input type="tel" name="phone" required></label><br><br>
+
+  <h2>Gifts</h2>
+  <div id="giftsContainer"></div>
+
+  <button type="button" id="addGiftBtn">Add Gift</button><br><br>
+  <button type="submit">Submit</button>
+</form>
+
+<script>
+let giftCount = 0;
+
+document.getElementById('addGiftBtn').addEventListener('click', () => {
+  giftCount++;
+  const container = document.getElementById('giftsContainer');
+  const giftDiv = document.createElement('div');
+  giftDiv.className = 'gift';
+  giftDiv.id = 'gift-' + giftCount;
+
+  giftDiv.innerHTML = `
+    <h3>Gift ${giftCount}</h3>
+    <label>Gift Name: <input type="text" name="giftName${giftCount}" required></label><br><br>
+    <label>Size: 
+      <select name="size${giftCount}">
+        <option>Small</option>
+        <option>Medium</option>
+        <option>Large</option>
+      </select>
+    </label><br><br>
+    <label>Accessories:</label><br>
+    <label><input type="checkbox" name="accessories${giftCount}" value="Ribbon"> Ribbon</label>
+    <label><input type="checkbox" name="accessories${giftCount}" value="Bow"> Bow</label>
+    <label><input type="checkbox" name="accessories${giftCount}" value="Gift Tag" class="giftTag"> Gift Tag</label>
+    <label><input type="checkbox" name="accessories${giftCount}" value="Ornament"> Ornament</label>
+    <label><input type="checkbox" name="accessories${giftCount}" value="None"> None</label><br><br>
+    <div class="giftTagFields hidden">
+      <label>To: <input type="text" name="to${giftCount}"></label><br><br>
+      <label>From: <input type="text" name="from${giftCount}"></label><br><br>
+    </div>
+    <button type="button" onclick="removeGift(${giftCount})">Remove Gift</button>
+  `;
+
+  container.appendChild(giftDiv);
+
+  // Show/hide To/From fields if Gift Tag is checked
+  const giftTagCheckbox = giftDiv.querySelector('.giftTag');
+  const tagFields = giftDiv.querySelector('.giftTagFields');
+  giftTagCheckbox.addEventListener('change', () => {
+    tagFields.classList.toggle('hidden', !giftTagCheckbox.checked);
+  });
+});
+
+function removeGift(id) {
+  const giftDiv = document.getElementById('gift-' + id);
+  giftDiv.remove();
+}
+
+document.getElementById('giftForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const data = new FormData(e.target);
+  const output = {};
+  for (let [key, value] of data.entries()) {
+    if (output[key]) {
+      if (Array.isArray(output[key])) {
+        output[key].push(value);
+      } else {
+        output[key] = [output[key], value];
+      }
+    } else {
+      output[key] = value;
+    }
+  }
+  console.log('Form Data:', output);
+  alert('Form submitted! Check console for output.');
+});
+</script>
+</body>
+</html>
